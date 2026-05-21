@@ -1,1 +1,2 @@
 Welcome to the Fornberg-Finite-Differences wiki!
+This wiki is broken up into individual pages for each subdirectory and how the work. below is a high level diagram for how they combine. All subdirectories will make use of Utilities. 
