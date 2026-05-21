@@ -1,0 +1,1 @@
+The Diffops subdirectory is responsible for writing expression templates involving partial derivatives. 
