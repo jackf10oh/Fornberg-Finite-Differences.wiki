@@ -1,0 +1,1 @@
+The Coeffs subdirectory implements a custom Eigen expression for diagonal matrices. AutonomousCoeff and TimeDepCoeff but conform the Diffops interface, accepting times and meshes. They can left multiply both Diffops expressions and Texprs expressions. 
