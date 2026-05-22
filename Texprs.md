@@ -55,4 +55,56 @@ exec.rotateStoredSolutions(1); // std::rotate(sols.begin(), sols.begin() + n, so
 
 ```
 
-It also includes an Executor class that is responsible for managing fifo queues of time values + solution vectors. The Executor performs calculations according to the wrapped expression. Texprs also makes use of the Coeffs subdirectory by allowing multiplications of the form: EXAMPLE
+the big 3 used in building finite difference equations from Eigen expression are Executor::calculate, Executor::getInvCoeff, and Executor::getRhsExpression. calculate must be called to update the internals of the Executor first. getInvCoeff will return either a fornfdm::Scalar, or a fornfdm::DiagMatrix. getRhsExpression returns a non trivial Eigen expression that shouldn't be evaluated immediately if possible.  
+```cpp
+using namespace fornfdm; 
+texprs::NthTimeDeriv<1> Ut; 
+texprs::Executor exec(Ut); // holds reference. 
+
+exec.pushTime(0.0); 
+exec.pushTime(1.0); 
+
+fornfdm::Vector v = fornfdm::linspaced(11,0,10); 
+exec.pushSolution(v); 
+
+exec.calculate(1.0); // calculate finite difference weights for nodes [0,1] at x_bar = 1 
+
+// internals hold [0, 1, -1, 1] in m_weights_arr; 
+// Ut = D(U) is discretized as 
+// -1 U(0.0) + 1 U(1.0) = D(U) 
+// rearranging... 
+// U(1.0) = D(U) + U(0.0) 
+
+// confirming executor is working...
+fornfdm::Vector rhs = exec.getRhsExpression(); 
+std::cout << "built rhs: " << rhs.transpose() << std::endl; 
+std::cout << "inverse coeff: " << exec.getInvCoeff() << std::endl;
+
+// example with more stored solutions 
+texprs::NthTimeDeriv<2> Utt; 
+texprs::Executor exec02(Utt); 
+std::cout << "n sols: " << exec02.numStoredSols << " n+1 times: " << exec02.numStoredTimes << std::endl; 
+
+exec02.pushTime(0.0);
+exec02.pushTime(1.0);
+exec02.pushTime(2.0);
+
+exec02.pushSolution(v); 
+exec02.pushSolution(v); 
+
+exec02.calculate(2.0); 
+
+// internals hold [0, 0, 1, -0.5, 0, 0.5, 1, -2, 1]
+// Utt = D(U) discretized as 
+// -1 U(0.0) + 2 U(1.0) + 1 U(2.0) = D(U) 
+// rearranging...
+// U(2.0) = c * D(U) + c * [-2 U(1.0) + 1 U(0.0)]
+// here c is the "inverse coeff" 1/(1) that originally 
+// multiplied the most recent solution
+
+std::cout << "by hand: " << (-1.0 * (-2.0 * v + v)).transpose() << std::endl; 
+
+fornfdm::Vector rhs02 = exec02.getRhsExpression().eval(); 
+std::cout << "executor: " << exec02.getRhsExpression().eval().transpose() << std::endl; 
+cout << "inverse coeff: " << exec02.getInvCoeff() << std::endl; 
+```
