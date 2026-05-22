@@ -38,4 +38,22 @@ auto xpr_bad_02= linops::NthPartialDeriv<1,0,linops::Centered>{} + linops::NthPa
 // In both of these cases, the Eigen expression is formed and immediately has dangling references to expired Rvalues. 
 ```
 
-A second issue arises from Diffops expressions. If an expression has has setMesh() called, it _almost_ acts like an Eigen lib matrix. Assuming "expr" is a variable resulting from a Diffops expr: `3*expr` will not behave like 3 times the Eigen lib's matrix. it creates a new Diffop expression that will behave like Eigen lib matrices **after** it has setMesh() called a 2nd time. to get around this all classes derived from PartialDerivBase have a toEigen() method to static cast to Eigen lib's classes by reference. This bypasses the constructions of `3*expr` as a Diffops expression and instead behave like a full, complete Eigen lib matrix
+A second issue arises from Diffops expressions. If an expression has has setMesh() called, it _almost_ acts like an Eigen lib matrix. FornFdm gives a tpye allise `fornfdm::CSRMatrix` for `Eigen::SparseMatrix<fornfdm::Scalar, Eigen::RowMajor>`
+
+```cpp
+using namespace fornfdm;
+auto m = fornfdm::make_Mesh(fornfdm::linspaced(11,0.0,10.0),1); // 1 dimensional mesh. 11 uniform steps from 0.0 to 10.0 
+linops::NthPartialDeriv<1,0> Ux; 
+Ux.setMesh(m); // Diffops evaluators calculates the finite difference stencil. 
+
+fornfdm::CSRMatrix good_copy = Ux; // The template specialization of Eigen::internal::evaluator writes Ux into a proper Eigen matrix 
+std::cout << good_copy << std::endl; 
+
+// !!! Diffops expression "block" expression from evaluating. 
+
+forfdm::CSRMatrix bad_eval = 3.0 * Ux; // 3.0 * Ux results in a fornfdm::linops::NwiseUnaryOp that hasn't had setMesh() called yet
+std::cout << bad_eval << std::endl; // no matrix present :-(
+
+fornfdm::CSRMatrix good_eval = 3.0 * Ux.toEigen(); // toEigen() static casts to an Eigen derived type and allows expression to evaluate. 
+std::cout << good_eval << std::endl; // eval results in full matrix
+``` 
