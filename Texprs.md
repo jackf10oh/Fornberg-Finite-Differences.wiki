@@ -51,7 +51,7 @@ std::cout << "stored sol: " << exec.getStoredSolutions()[0].transpose() << std::
 // Also for convenience
 exec.getExpiringSolution(); // == exec.getStoredSolutions()[0]
 exec.getCurrentSolution(); // == exec.getStoredSolutions()[exec.numStoredSols - 1]
-exec.rotateStoredSolutions(1); // std::rotate(sols.begin, sols.begin + n, sols.end) 
+exec.rotateStoredSolutions(1); // std::rotate(sols.begin(), sols.begin() + n, sols.end()) 
 
 ```
 
