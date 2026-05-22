@@ -46,6 +46,13 @@ std::cout << "stored sol: " << exec.getStoredSolutions()[0].transpose() << std::
 
 exec.pushSolution(sols[0]); 
 std::cout << "stored sol: " << exec.getStoredSolutions()[0].transpose() << std::endl; 
+
+
+// Also for convenience
+exec.getExpiringSolution(); // == exec.getStoredSolutions()[0]
+exec.getCurrentSolution(); // == exec.getStoredSolutions()[exec.numStoredSols - 1]
+exec.rotateStoredSolutions(1); // std::rotate(sols.begin, sols.begin + n, sols.end) 
+
 ```
 
 It also includes an Executor class that is responsible for managing fifo queues of time values + solution vectors. The Executor performs calculations according to the wrapped expression. Texprs also makes use of the Coeffs subdirectory by allowing multiplications of the form: EXAMPLE
