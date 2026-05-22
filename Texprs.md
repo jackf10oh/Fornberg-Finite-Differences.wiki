@@ -7,7 +7,7 @@ auto sum = Ut + Utt;
 auto mult = 5.0 * Utt; 
 ```
 
-Since these are expression in time, there is no fixed getter method to evaluate them. The Texprs subdirectory solves this by using the `Executor` class to wrap an expression by reference. This executor manages 2 fifo queues. 1 of N solution vectors, and one of N+1 time values. 
+Since these are expression in time, there is no fixed getter method to evaluate them. The Texprs subdirectory solves this by using the `Executor` class to wrap an expression by reference. This executor manages 2 fifo queues. One of N solution vectors, and one of N+1 time values. 
 ```cpp
 using namespace fornfdm; 
 texprs::NthTimeDeriv<1> Ut; 
