@@ -38,7 +38,7 @@ auto xpr_bad_02= linops::NthPartialDeriv<1,0,linops::Centered>{} + linops::NthPa
 // In both of these cases, the Eigen expression is formed and immediately has dangling references to expired Rvalues. 
 ```
 
-A second issue arises from Diffops expressions. If an expression has has setMesh() called, it _almost_ acts like an Eigen lib matrix. FornFdm gives a tpye allise `fornfdm::CSRMatrix` for `Eigen::SparseMatrix<fornfdm::Scalar, Eigen::RowMajor>`
+A second issue arises from Diffops expressions. If an expression has setMesh() called, it _almost_ acts like an Eigen lib matrix. FornFdm gives a type alias `fornfdm::CSRMatrix` for `Eigen::SparseMatrix<fornfdm::Scalar, Eigen::RowMajor>`
 
 ```cpp
 using namespace fornfdm;
