@@ -22,6 +22,20 @@ Inside of Diffops expression templates, SFINAE disables operators between differ
 
 Since all Diffops expression are marked "NestByRefBit" inside their Eigen traits, this poses a problem. Expressions of different directions or time dependency must use Lvalues to avoid dangling references. 
 
-EXAMPLE! 
+```cpp
+using namespace fornfdm; 
 
-A second issue arises from Diffops operators. If an expression has has setMesh() called, it _almost_ acts like an Eigen lib matrix. Assuming "expr" is a variable resulting from a Diffops expr: `3*expr` will not behave like 3 times the Eigen lib's matrix. it creates a new Diffop expression that will behave like Eigen lib matrices **after** it has setMesh() called a 2nd time. to get around this all classes derived from PartialDerivBase have a toEigen() method to static cast to Eigen lib's classes by reference. This bypasses the constructions of `3*expr` as a Diffops expression and instead behave like a full, complete Eigen lib matrix
+// same direction, node selectors, and neither is time dependent -> Diffops operators(+,-,*) are used 
+// resulting in linops::NwiseBinaryOp<...>
+auto xpr_good = linops::NthPartialDeriv<1,0>{} + linops::NthPartialDeriv<2,0>{};
+
+// different directions -> Eigen expression 
+auto xpr_bad_01 = linops::NthPartialDeriv<1,0>{} + linops::NthPartialDeriv<1,1>{};
+
+// different node selectors -> Eigen expression
+auto xpr_bad_02= linops::NthPartialDeriv<1,0,linops::Centered>{} + linops::NthPartialDeriv<2,0,linops::Forward>{};
+
+// In both of these cases, the Eigen expression is formed and immediately has dangling references to expired Rvalues. 
+```
+
+A second issue arises from Diffops expressions. If an expression has has setMesh() called, it _almost_ acts like an Eigen lib matrix. Assuming "expr" is a variable resulting from a Diffops expr: `3*expr` will not behave like 3 times the Eigen lib's matrix. it creates a new Diffop expression that will behave like Eigen lib matrices **after** it has setMesh() called a 2nd time. to get around this all classes derived from PartialDerivBase have a toEigen() method to static cast to Eigen lib's classes by reference. This bypasses the constructions of `3*expr` as a Diffops expression and instead behave like a full, complete Eigen lib matrix
