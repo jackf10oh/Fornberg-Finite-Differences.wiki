@@ -72,6 +72,8 @@ double t = 0.5;
 double x = 3.14159 / 4; 
 std::cout << "exact: " << std::sin(x) * std::exp(-t) << std::endl;
 std::cout << "interp: " << interp.solAt<1>(t, {x}) << std::endl; 
+// exact: 0.428882
+// interp: 0.429691
 ```
 
 
