@@ -56,7 +56,7 @@ linops::NthPartialDeriv<2,0> Uxx;
 texprs::NthTimeDeriv<1> Ut; 
 osteps::BCPair bcs(osteps::DirichletBC(0.0),osteps::DirichletBC(0.0)); 
 
-// Wraps linops, texprs, osteps by reference. 
+// Implicit solver is more stable over repeated steps
 solvers::ImplicitSolver my_solver(Ut,Uxx,std::tie(bcs)); 
 
 solvers::SolverArgs args{
