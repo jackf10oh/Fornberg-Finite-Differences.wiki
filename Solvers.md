@@ -56,7 +56,7 @@ linops::NthPartialDeriv<2,0> Uxx;
 texprs::NthTimeDeriv<1> Ut; 
 osteps::BCPair bcs(osteps::DirichletBC(0.0),osteps::DirichletBC(0.0)); 
 
-// Implicit solver is more stable over repeated steps
+// ImplicitSolver is more stable over repeated steps
 solvers::ImplicitSolver my_solver(Ut,Uxx,std::tie(bcs)); 
 
 solvers::SolverArgs args{
@@ -64,6 +64,8 @@ solvers::SolverArgs args{
   std::make_shared<const Eigen::VectorXd>(Eigen::VectorXd::LinSpaced(100,0.0,1.0))
 }; 
 args.initialConditions = {fornfdm::make_Discretization(args.mesh, [](double x){return std::sin(x); })}; 
+
+// All solvers are non-copyable (interpolator is as well) 
 solvers::Interpolator interp(std::move(my_solver), args); 
 
 
