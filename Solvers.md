@@ -13,7 +13,7 @@ auto t = std::make_shared<const Eigen::VectorXd>(Eigen::VectorXd::LinSpaced(50,0
 // std::vector of solutions determing initial conditions
 std::vector<fornfdm::Vector> ics; 
 auto lam = [](double x){ return std::sin(x); }; 
-ics.push_back(fornfdm::make_Discretization(m, lam)); 
+ics.push_back(fornfdm::discretization(m, lam)); 
 
 solvers::SolverArgs args{std::move(m), std::move(t), std::move(ics)}; 
 ```
@@ -63,7 +63,7 @@ solvers::SolverArgs args{
   std::make_shared<const fornfdm::Mesh>(fornfdm::linspaced(30,0.0,3.14159)),
   std::make_shared<const Eigen::VectorXd>(Eigen::VectorXd::LinSpaced(100,0.0,1.0))
 }; 
-args.initialConditions = {fornfdm::make_Discretization(args.mesh, [](double x){return std::sin(x); })}; 
+args.initialConditions = {fornfdm::discretization(args.mesh, [](double x){return std::sin(x); })}; 
 
 // All solvers are non-copyable (interpolator is as well) 
 solvers::Interpolator interp(std::move(my_solver), args); 
